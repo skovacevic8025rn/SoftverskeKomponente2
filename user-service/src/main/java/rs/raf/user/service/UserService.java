@@ -13,4 +13,8 @@ public interface UserService {
     List<UserDto> findAll();
 
     UserDto findById(Long id);
+
+    UserDto update(Long id, UserUpdateDto dto);
+
+    UserDto setBlocked(Long id, boolean blocked);
 }

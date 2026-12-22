@@ -11,6 +11,7 @@ import rs.raf.user.exception.ApiException;
 import rs.raf.user.repository.RoleRepository;
 import rs.raf.user.repository.UserRepository;
 import rs.raf.user.security.TokenService;
+import rs.raf.user.service.AccountService;
 import rs.raf.user.service.UserService;
 
 import java.util.List;
@@ -25,13 +26,16 @@ public class UserServiceImpl implements UserService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
+    private final AccountService accountService;
 
     public UserServiceImpl(UserRepository userRepository, RoleRepository roleRepository,
-                           PasswordEncoder passwordEncoder, TokenService tokenService) {
+                           PasswordEncoder passwordEncoder, TokenService tokenService,
+                           AccountService accountService) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
         this.tokenService = tokenService;
+        this.accountService = accountService;
     }
 
     @Override
@@ -52,16 +56,25 @@ public class UserServiceImpl implements UserService {
         user.setLastName(dto.lastName());
         user.setPassword(passwordEncoder.encode(dto.password()));
         user.setRole(role);
-        return toDto(userRepository.save(user));
+
+        User saved = userRepository.save(user);
+        accountService.sendActivation(saved);
+        return toDto(saved);
     }
 
     @Override
     public LoginResponseDto login(LoginRequestDto dto) {
-        // ista poruka za pogresno ime i pogresnu lozinku, da se ne otkriva koji korisnici postoje
+        // ista poruka za pogresno ime i pogresnu lozinku
         User user = userRepository.findByUsername(dto.username())
                 .filter(u -> passwordEncoder.matches(dto.password(), u.getPassword()))
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Pogresno korisnicko ime ili lozinka."));
 
+        if (!user.isActive()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Nalog nije aktiviran.");
+        }
+        if (user.isBlocked()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Nalog je blokiran.");
+        }
         return new LoginResponseDto(
                 tokenService.generate(user.getId(), user.getUsername(), user.getRole().getName()));
     }
@@ -75,13 +88,38 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public UserDto findById(Long id) {
+        return toDto(get(id));
+    }
+
+    @Override
+    public UserDto update(Long id, UserUpdateDto dto) {
+        User user = get(id);
+        if (!user.getEmail().equals(dto.email()) && userRepository.existsByEmail(dto.email())) {
+            throw new ApiException(HttpStatus.CONFLICT, "Email je vec registrovan.");
+        }
+        user.setEmail(dto.email());
+        user.setFirstName(dto.firstName());
+        user.setLastName(dto.lastName());
+        return toDto(user);
+    }
+
+    @Override
+    public UserDto setBlocked(Long id, boolean blocked) {
+        User user = get(id);
+        if (user.getRole().getName().equals("ROLE_ADMIN")) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Administrator ne moze biti blokiran.");
+        }
+        user.setBlocked(blocked);
+        return toDto(user);
+    }
+
+    private User get(Long id) {
         return userRepository.findById(id)
-                .map(this::toDto)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Korisnik sa id " + id + " ne postoji."));
     }
 
     private UserDto toDto(User u) {
         return new UserDto(u.getId(), u.getUsername(), u.getEmail(),
-                u.getFirstName(), u.getLastName(), u.getRole().getName());
+                u.getFirstName(), u.getLastName(), u.getRole().getName(), u.isBlocked());
     }
 }

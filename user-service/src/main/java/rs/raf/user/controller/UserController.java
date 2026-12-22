@@ -23,29 +23,48 @@ public class UserController {
         this.tokenService = tokenService;
     }
 
-    /** Registracija (bez tokena). */
     @PostMapping
     public ResponseEntity<UserDto> register(@RequestBody @Valid UserCreateDto dto) {
         return new ResponseEntity<>(userService.register(dto), HttpStatus.CREATED);
     }
 
-    /** Login (bez tokena), vraca JWT. */
     @PostMapping("/login")
     public ResponseEntity<LoginResponseDto> login(@RequestBody @Valid LoginRequestDto dto) {
         return ResponseEntity.ok(userService.login(dto));
     }
 
-    /** Podaci ulogovanog korisnika. */
     @GetMapping("/me")
-    @CheckSecurity(roles = {"ROLE_USER", "ROLE_OPERATOR", "ROLE_ADMIN"})    public ResponseEntity<UserDto> me(@RequestHeader("Authorization") String authorization) {
-        Long id = Long.valueOf(tokenService.parseToken(authorization.substring(7)).getSubject());
-        return ResponseEntity.ok(userService.findById(id));
+    @CheckSecurity
+    public ResponseEntity<UserDto> me(@RequestHeader("Authorization") String authorization) {
+        return ResponseEntity.ok(userService.findById(userId(authorization)));
     }
 
-    /** Samo admin. */
+    @PutMapping("/me")
+    @CheckSecurity
+    public ResponseEntity<UserDto> update(@RequestHeader("Authorization") String authorization,
+                                          @RequestBody @Valid UserUpdateDto dto) {
+        return ResponseEntity.ok(userService.update(userId(authorization), dto));
+    }
+
     @GetMapping
     @CheckSecurity(roles = {"ROLE_ADMIN"})
     public ResponseEntity<List<UserDto>> getAll() {
         return ResponseEntity.ok(userService.findAll());
+    }
+
+    @PutMapping("/{id}/block")
+    @CheckSecurity(roles = {"ROLE_ADMIN"})
+    public ResponseEntity<UserDto> block(@PathVariable Long id) {
+        return ResponseEntity.ok(userService.setBlocked(id, true));
+    }
+
+    @PutMapping("/{id}/unblock")
+    @CheckSecurity(roles = {"ROLE_ADMIN"})
+    public ResponseEntity<UserDto> unblock(@PathVariable Long id) {
+        return ResponseEntity.ok(userService.setBlocked(id, false));
+    }
+
+    private Long userId(String authorization) {
+        return Long.valueOf(tokenService.parseToken(authorization.substring(7)).getSubject());
     }
 }

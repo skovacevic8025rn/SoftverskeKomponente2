@@ -36,6 +36,7 @@ public class TestDataRunner implements CommandLineRunner {
         admin.setLastName("Admin");
         admin.setPassword(passwordEncoder.encode("admin1234"));
         admin.setRole(adminRole);
+        admin.setActive(true);
         userRepository.save(admin);
 
         User operator = new User();
@@ -45,6 +46,7 @@ public class TestDataRunner implements CommandLineRunner {
         operator.setLastName("Operator");
         operator.setPassword(passwordEncoder.encode("operator1234"));
         operator.setRole(operatorRole);
+        operator.setActive(true);
         userRepository.save(operator);
     }
 }

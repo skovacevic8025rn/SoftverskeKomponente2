@@ -31,4 +31,9 @@ public class User {
     @ManyToOne(optional = false)
     private Role role;
 
+    @Column(nullable = false)
+    private boolean active;
+
+    @Column(nullable = false)
+    private boolean blocked;
 }
