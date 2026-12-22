@@ -26,6 +26,7 @@ public class TestDataRunner implements CommandLineRunner {
     @Override
     public void run(String... args) {
         roleRepository.save(new Role("ROLE_USER"));
+        Role operatorRole = roleRepository.save(new Role("ROLE_OPERATOR"));
         Role adminRole = roleRepository.save(new Role("ROLE_ADMIN"));
 
         User admin = new User();
@@ -36,5 +37,14 @@ public class TestDataRunner implements CommandLineRunner {
         admin.setPassword(passwordEncoder.encode("admin1234"));
         admin.setRole(adminRole);
         userRepository.save(admin);
+
+        User operator = new User();
+        operator.setUsername("operator");
+        operator.setEmail("operator@karting.rs");
+        operator.setFirstName("Operator");
+        operator.setLastName("Operator");
+        operator.setPassword(passwordEncoder.encode("operator1234"));
+        operator.setRole(operatorRole);
+        userRepository.save(operator);
     }
 }

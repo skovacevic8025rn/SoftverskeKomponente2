@@ -37,8 +37,7 @@ public class UserController {
 
     /** Podaci ulogovanog korisnika. */
     @GetMapping("/me")
-    @CheckSecurity(roles = {"ROLE_USER", "ROLE_ADMIN"})
-    public ResponseEntity<UserDto> me(@RequestHeader("Authorization") String authorization) {
+    @CheckSecurity(roles = {"ROLE_USER", "ROLE_OPERATOR", "ROLE_ADMIN"})    public ResponseEntity<UserDto> me(@RequestHeader("Authorization") String authorization) {
         Long id = Long.valueOf(tokenService.parseToken(authorization.substring(7)).getSubject());
         return ResponseEntity.ok(userService.findById(id));
     }
