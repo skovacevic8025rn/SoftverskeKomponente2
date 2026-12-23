@@ -144,14 +144,43 @@ class LoginPanel extends JPanel {
         }
     }
 
+
     private void login() {
+        String user = username.getText().trim();
+        String pass = new String(password.getPassword());
+
+        if (username.getText().trim().isEmpty() && password.getPassword().length == 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Unesite korisničko ime i lozinku.",
+                    "Greška",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (user.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Unesite korisničko ime.",
+                    "Greška",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (pass.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Unesite lozinku.",
+                    "Greška",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
         api.call("/user/login",
-                Map.of("username", username.getText(), "password", new String(password.getPassword())),
+                Map.of("username", user, "password", pass),
                 json -> {
                     api.token = api.field(json, "token");
                     api.call("/user/me", null, Main::showHome);
                 });
     }
+
 
     private void register() {
         JTextField user = new JTextField();
