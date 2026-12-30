@@ -25,12 +25,25 @@ class LoginPanel extends JPanel {
         add(cards, BorderLayout.SOUTH);
         add(form(), BorderLayout.EAST);
     }
-
     private JPanel form() {
         JButton login = Theme.button("PRIJAVI SE", Theme.RED);
         JButton register = Theme.button("REGISTRACIJA", Theme.GREY);
         JButton forgot = Theme.button("ZABORAVLJENA LOZINKA", Theme.GREY);
         JButton reset = Theme.button("IMAM KOD", Theme.GREY);
+
+        JCheckBox showPassword = new JCheckBox("Prikaži lozinku");
+        showPassword.setBackground(Theme.PANEL);
+
+        char echoChar = password.getEchoChar();
+
+        showPassword.addActionListener(e -> {
+            if (showPassword.isSelected()) {
+                password.setEchoChar((char) 0);
+            } else {
+                password.setEchoChar(echoChar);
+            }
+        });
+
         login.addActionListener(e -> login());
         register.addActionListener(e -> register());
         forgot.addActionListener(e -> forgot());
@@ -41,11 +54,14 @@ class LoginPanel extends JPanel {
         form.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(5, 0, 0, 0, Theme.RED),
                 BorderFactory.createEmptyBorder(24, 28, 24, 28)));
+
         for (Component c : new Component[]{Theme.label("Prijava", 28),
-                new JLabel("Korisničko ime"), username, new JLabel("Lozinka"), password,
+                new JLabel("Korisničko ime"), username,
+                new JLabel("Lozinka"), password, showPassword,
                 login, register, forgot, reset}) {
             form.add(c);
         }
+
         JPanel wrapper = new JPanel(new GridBagLayout());
         wrapper.add(form);
         return wrapper;
@@ -182,22 +198,58 @@ class LoginPanel extends JPanel {
     }
 
 
+
     private void register() {
         JTextField user = new JTextField();
         JTextField email = new JTextField();
         JTextField first = new JTextField();
         JTextField last = new JTextField();
         JPasswordField pass = new JPasswordField();
+
         Object[] fields = {"Korisničko ime", user, "Email", email, "Ime", first,
                 "Prezime", last, "Lozinka (min. 8)", pass};
+
         if (!confirm(fields, "Registracija")) {
             return;
         }
-        api.call("/user", Map.of("username", user.getText(), "email", email.getText(),
-                        "firstName", first.getText(), "lastName", last.getText(),
+
+        if (user.getText().trim().isEmpty() ||
+                email.getText().trim().isEmpty() ||
+                first.getText().trim().isEmpty() ||
+                last.getText().trim().isEmpty() ||
+                pass.getPassword().length == 0) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Morate popuniti sva polja.",
+                    "Greška",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (!email.getText().contains("@")) {
+            JOptionPane.showMessageDialog(this,
+                    "Unesite ispravnu email adresu.",
+                    "Greška",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (pass.getPassword().length < 8) {
+            JOptionPane.showMessageDialog(this,
+                    "Lozinka mora imati najmanje 8 karaktera.",
+                    "Greška",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        api.call("/user", Map.of("username", user.getText().trim(),
+                        "email", email.getText().trim(),
+                        "firstName", first.getText().trim(),
+                        "lastName", last.getText().trim(),
                         "password", new String(pass.getPassword())),
                 json -> info("Proveri email i aktiviraj nalog."));
     }
+
 
     private void forgot() {
         String email = JOptionPane.showInputDialog(this, "Email:");
