@@ -1,10 +1,10 @@
 package rs.raf.user.controller;
 
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import rs.raf.user.dto.*;
+import rs.raf.user.dto.UserDto;
+import rs.raf.user.dto.UserUpdateDto;
 import rs.raf.user.security.CheckSecurity;
 import rs.raf.user.security.TokenService;
 import rs.raf.user.service.UserService;
@@ -12,7 +12,7 @@ import rs.raf.user.service.UserService;
 import java.util.List;
 
 @RestController
-@RequestMapping("/user")
+@RequestMapping("/users")
 public class UserController {
 
     private final UserService userService;
@@ -21,16 +21,6 @@ public class UserController {
     public UserController(UserService userService, TokenService tokenService) {
         this.userService = userService;
         this.tokenService = tokenService;
-    }
-
-    @PostMapping
-    public ResponseEntity<UserDto> register(@RequestBody @Valid UserCreateDto dto) {
-        return new ResponseEntity<>(userService.register(dto), HttpStatus.CREATED);
-    }
-
-    @PostMapping("/login")
-    public ResponseEntity<LoginResponseDto> login(@RequestBody @Valid LoginRequestDto dto) {
-        return ResponseEntity.ok(userService.login(dto));
     }
 
     @GetMapping("/me")

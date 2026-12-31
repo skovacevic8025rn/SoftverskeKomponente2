@@ -47,7 +47,7 @@ public class AccountService {
 
     public void sendActivation(User user) {
         String token = issue(user, Type.ACTIVATION, Duration.ofHours(24));
-        events.publishEvent(new NotificationMessage("ACCOUNT_ACTIVATION", user.getEmail(),
+        events.publishEvent(new NotificationMessage("ACCOUNT_ACTIVATION", user.getId(), user.getEmail(),
                 Map.of("firstName", user.getFirstName(),
                         "link", baseUrl + "/auth/activate?token=" + token)));
     }
@@ -63,12 +63,15 @@ public class AccountService {
                 return;
             }
             String token = issue(user, Type.PASSWORD_RESET, Duration.ofMinutes(30));
-            events.publishEvent(new NotificationMessage("PASSWORD_RESET", user.getEmail(),
+            events.publishEvent(new NotificationMessage("PASSWORD_RESET", user.getId(), user.getEmail(),
                     Map.of("firstName", user.getFirstName(), "code", token)));
         });
     }
 
     public void resetPassword(String token, String newPassword) {
+        if (newPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Lozinka je preduga.");
+        }
         consume(token, Type.PASSWORD_RESET).setPassword(passwordEncoder.encode(newPassword));
     }
 

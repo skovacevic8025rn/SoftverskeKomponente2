@@ -46,6 +46,9 @@ public class UserServiceImpl implements UserService {
         if (userRepository.existsByEmail(dto.email())) {
             throw new ApiException(HttpStatus.CONFLICT, "Email je vec registrovan.");
         }
+        if (dto.password().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Lozinka je preduga.");
+        }
         Role role = roleRepository.findByName(DEFAULT_ROLE)
                 .orElseThrow(() -> new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Uloga nije podesena."));
 

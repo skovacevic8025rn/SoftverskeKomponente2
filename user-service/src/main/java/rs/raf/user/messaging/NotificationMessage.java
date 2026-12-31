@@ -2,5 +2,5 @@ package rs.raf.user.messaging;
 
 import java.util.Map;
 
-public record NotificationMessage(String type, String email, Map<String, String> params) {
+public record NotificationMessage(String type, Long userId, String email, Map<String, String> params) {
 }
