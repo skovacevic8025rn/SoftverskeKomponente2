@@ -97,11 +97,12 @@ class HomePanel extends JPanel {
             Object[] fields = {"Ime", first, "Prezime", last, "Email", email};
             if (JOptionPane.showConfirmDialog(this, fields, "Izmena profila",
                     JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
-                api.put("/user/me", java.util.Map.of("firstName", first.getText(),
+                api.put("/users/me", java.util.Map.of("firstName", first.getText(),
                         "lastName", last.getText(), "email", email.getText()), Main::showHome);
             }
         });
-        panel.add(row(edit));        JPanel wrapper = new JPanel(new FlowLayout(FlowLayout.LEFT, 24, 24));
+        panel.add(row(edit));
+        JPanel wrapper = new JPanel(new FlowLayout(FlowLayout.LEFT, 24, 24));
         wrapper.add(panel);
         return wrapper;
     }
@@ -132,7 +133,7 @@ class HomePanel extends JPanel {
         JTable table = new JTable(model);
         table.setRowHeight(28);
 
-        Runnable load = () -> api.call("/user", null, json -> {
+        Runnable load = () -> api.call("/users", null, json -> {
             model.setRowCount(0);
             api.rows(json, "id", "username", "email", "role", "blocked").forEach(model::addRow);
         });
@@ -156,7 +157,7 @@ class HomePanel extends JPanel {
             JOptionPane.showMessageDialog(this, "Izaberite korisnika.");
             return;
         }
-        api.put("/user/" + table.getValueAt(row, 0) + action, null, json -> reload.run());
+        api.put("/users/" + table.getValueAt(row, 0) + action, null, json -> reload.run());
     }
 
     private JPanel table(JPanel top, String[] columns, JButton... buttons) {

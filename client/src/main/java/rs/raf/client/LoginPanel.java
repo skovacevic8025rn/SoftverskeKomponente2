@@ -25,6 +25,7 @@ class LoginPanel extends JPanel {
         add(cards, BorderLayout.SOUTH);
         add(form(), BorderLayout.EAST);
     }
+
     private JPanel form() {
         JButton login = Theme.button("PRIJAVI SE", Theme.RED);
         JButton register = Theme.button("REGISTRACIJA", Theme.GREY);
@@ -160,7 +161,6 @@ class LoginPanel extends JPanel {
         }
     }
 
-
     private void login() {
         String user = username.getText().trim();
         String pass = new String(password.getPassword());
@@ -189,15 +189,13 @@ class LoginPanel extends JPanel {
             return;
         }
 
-        api.call("/user/login",
+        api.call("/auth/login",
                 Map.of("username", user, "password", pass),
                 json -> {
                     api.token = api.field(json, "token");
-                    api.call("/user/me", null, Main::showHome);
+                    api.call("/users/me", null, Main::showHome);
                 });
     }
-
-
 
     private void register() {
         JTextField user = new JTextField();
@@ -242,14 +240,13 @@ class LoginPanel extends JPanel {
             return;
         }
 
-        api.call("/user", Map.of("username", user.getText().trim(),
+        api.call("/auth/register", Map.of("username", user.getText().trim(),
                         "email", email.getText().trim(),
                         "firstName", first.getText().trim(),
                         "lastName", last.getText().trim(),
                         "password", new String(pass.getPassword())),
                 json -> info("Proveri email i aktiviraj nalog."));
     }
-
 
     private void forgot() {
         String email = JOptionPane.showInputDialog(this, "Email:");
